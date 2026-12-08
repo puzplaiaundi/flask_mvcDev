@@ -1,6 +1,6 @@
 from flask import Blueprint,  request, render_template, redirect, url_for
 from app.forms.libro_form import LibroForm
-from app.models.libro import Libro
+from flask import abort
 from app.services.libros_service import *
 
 libros_bp = Blueprint(
@@ -21,7 +21,9 @@ def grid():
 
 @libros_bp.route("/<int:id>", methods=["GET","POST"])
 def detalle(id):
-    libro = Libro.query.get_or_404(id)
+    libro = obtener_libro(id)
+    if not libro:
+        abort(404, description="Libro no encontrado")
     form = LibroForm(obj=libro)  # ← precarga datos
     if request.method == "POST":
         if form.validate_on_submit():
